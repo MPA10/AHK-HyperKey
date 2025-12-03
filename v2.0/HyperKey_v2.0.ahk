@@ -106,6 +106,7 @@ APP_OBSIDIAN := "ahk_exe Obsidian.exe"
 APP_EXPLORER := "ahk_exe explorer.exe"
 APP_BRAVE := "ahk_exe brave.exe"
 APP_SSMS := "ahk_exe Ssms.exe"
+APP_WINDOWS_TERMINAL := "ahk_exe WindowsTerminal.exe"
 
 ; ================================================================================================
 ; HELPER FUNCTIONS
@@ -122,11 +123,11 @@ SmartDelete(deleteCommand)
 {
     if (IsShiftPressed())
     {
-        Send("{Backspace}") ; Delete selection if there is a selection
+        SendInput("{Backspace}") ; Delete selection if there is a selection
     }
     else
     {
-        Send(deleteCommand) ; Execute the specific delete command
+        SendInput(deleteCommand) ; Execute the specific delete command
     }
 }
 
@@ -402,6 +403,29 @@ d::Send("^d") ; HyperKey + D: Duplicate line (Ctrl + D)
 #HotIf GetKeyState("CapsLock", "P") && WinActive(APP_BRAVE) ; Brave browser active
 ^j::Send("!{Left}") ; HyperKey + Ctrl + J: Navigate back (Alt + Left)
 ^l::Send("!{Right}") ; HyperKey + Ctrl + L: Navigate forward (Alt + Right)
+#HotIf
+
+; ================================================================================================
+; WINDOWS TERMINAL SPECIFIC OVERRIDES
+; ================================================================================================
+#HotIf GetKeyState("CapsLock", "P") && WinActive(APP_WINDOWS_TERMINAL)
+; Navigation keys
+h::SendInput("^{Left}") ; Word left with Hyperkey + H
+`;::SendInput("^{Right}") ; Word right with Hyperkey + ;
+u::SendInput("{Home}") ; Go to line start with Hyperkey + U
+o::SendInput("{End}") ; Go to line end with Hyperkey + O
+
+; Delete operations
+n::SendInput("^{Backspace}") ; Delete word left (Hyperkey + N)
+.::SendInput("^{Delete}") ; Delete word right (Hyperkey + .)
+m::SendInput("{Backspace}") ; Delete character left (Hyperkey + M)
+,::SendInput("{Delete}") ; Delete character right (Hyperkey + ,)
+
+; Shift selection variants
++h::SendInput("^+{Left}") ; Select word left with Hyperkey + Shift + H
++`;::SendInput("^+{Right}") ; Select word right with Hyperkey + Shift + ;
++u::SendInput("+{Home}") ; Select to line start with Hyperkey + Shift + U
++o::SendInput("+{End}") ; Select to line end with Hyperkey + Shift + O
 #HotIf
 
 ; ================================================================================================
