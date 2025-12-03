@@ -409,23 +409,24 @@ d::Send("^d") ; HyperKey + D: Duplicate line (Ctrl + D)
 ; WINDOWS TERMINAL SPECIFIC OVERRIDES
 ; ================================================================================================
 #HotIf GetKeyState("CapsLock", "P") && WinActive(APP_WINDOWS_TERMINAL)
-; Navigation keys
-h::SendInput("^{Left}") ; Word left with Hyperkey + H
-`;::SendInput("^{Right}") ; Word right with Hyperkey + ;
-u::SendInput("{Home}") ; Go to line start with Hyperkey + U
-o::SendInput("{End}") ; Go to line end with Hyperkey + O
+; Navigation keys - Terminal uses Alt+Left/Right for word navigation
+h::SendInput("!{Left}") ; Word left with HyperKey + H => Alt+Left
+`;::SendInput("!{Right}") ; Word right with HyperKey + ; => Alt+Right
+; Home/End in shells are often Ctrl+A / Ctrl+E
+u::SendInput("^a") ; CapsLock + U => Ctrl+A (line start)
+o::SendInput("^e") ; CapsLock + O => Ctrl+E (line end)
 
-; Delete operations
-n::SendInput("^{Backspace}") ; Delete word left (Hyperkey + N)
-.::SendInput("^{Delete}") ; Delete word right (Hyperkey + .)
-m::SendInput("{Backspace}") ; Delete character left (Hyperkey + M)
-,::SendInput("{Delete}") ; Delete character right (Hyperkey + ,)
+; Delete operations - use Alt for word delete (Alt+Backspace, Alt+d)
+n::SendInput("!{Backspace}") ; Delete word left (Hyperkey + N) => Alt+Backspace
+.::SendInput("!d") ; Delete word right (HyperKey + .) => Alt+D (word forward)
+m::SendInput("{Backspace}") ; Delete character left (HyperKey + M)
+,::SendInput("{Delete}") ; Delete character right (HyperKey + ,)
 
-; Shift selection variants
-+h::SendInput("^+{Left}") ; Select word left with Hyperkey + Shift + H
-+`;::SendInput("^+{Right}") ; Select word right with Hyperkey + Shift + ;
-+u::SendInput("+{Home}") ; Select to line start with Hyperkey + Shift + U
-+o::SendInput("+{End}") ; Select to line end with Hyperkey + Shift + O
+; Shift selection variants (Alt + Shift for word selection in terminal)
++h::SendInput("!+{Left}") ; Select word left (Alt+Shift+Left)
++`;::SendInput("!+{Right}") ; Select word right (Alt+Shift+Right)
++u::SendInput("^+a") ; Select to line start (Ctrl+Shift+A) - best-effort; shell-specific
++o::SendInput("^+e") ; Select to line end (Ctrl+Shift+E) - best-effort; shell-specific
 #HotIf
 
 ; ================================================================================================
