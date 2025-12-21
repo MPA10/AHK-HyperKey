@@ -108,7 +108,7 @@ APP_OBSIDIAN := "ahk_exe Obsidian.exe"
 APP_EXPLORER := "ahk_exe explorer.exe"
 APP_BRAVE := "ahk_exe brave.exe"
 APP_SSMS := "ahk_exe Ssms.exe"
-APP_WINDOWS_TERMINAL := "ahk_exe WindowsTerminal.exe"
+APP_WINDOWS_TERMINAL := "ahk_exe WindowsTerminal.exe" ; future use
 
 ; ================================================================================================
 ; HELPER FUNCTIONS
