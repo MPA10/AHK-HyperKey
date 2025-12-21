@@ -16,6 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## HyperKey [2.1.3] - 2025-12-21
+
+### Added
+- Media controls: CapsLock + Volume Mute/Down/Up for Play/Pause, Previous, Next track
+- Feature documentation in script header (CORE FEATURES and QUICK START GUIDE)
+
+### Changed
+- `SmartDelete` helper function now uses `Send` instead of `SendInput` for better compatibility
+- Improved code formatting and whitespace cleanup
+
+
+---
+
 ## HyperKey [2.1.2] - 2025-12-02
 
 ### Fixed

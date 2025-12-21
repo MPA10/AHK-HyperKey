@@ -8,7 +8,7 @@
 ; 88""Yb   8P       .8.8.8.     88YbdP88 88 88"Yb  88""   88"""   dP__Yb    88 Yb   dP 
 ; 88oodP  dP           "        88 YY 88 88 88  Yb 888888 88     dP""""Yb   88  YbodP  
 ;
-; HyperKey Script Version: 2.1.2
+; HyperKey Script Version: 2.1.3
 ; Compatible with AutoHotkey v2.0+
 #Requires AutoHotkey v2.0
 ;
@@ -36,6 +36,7 @@
 ; ✓ Context-Aware Shortcuts   - Same key does different things in different apps
 ; ✓ Smart Wrapping            - Auto-pair quotes, brackets, parentheses with cursor positioning
 ; ✓ Clipboard Operations      - Quick cut/copy/paste/select-all on home row
+; ✓ Media Controls            - Play/pause, previous/next track with volume keys
 ; ✓ Double-Tap Escape         - Quick double-tap on CapsLock sends Escape 
 ; ✓ App-Specific Enhancements - Custom shortcuts for VS Code, SSMS, Obsidian, Brave, and more
 ;
@@ -52,9 +53,10 @@
 ; 4. Hold CapsLock + X/C/V = Cut/Copy/Paste (home row clipboard!)
 ; 5. Hold CapsLock + D = Duplicate current line (context-aware)
 ; 6. Hold CapsLock + N/M = Smart delete word/character left of cursor
-; 6. Hold CapsLock + ,/. = Smart delete word/character right of cursor
-; 7. Double-tap CapsLock quickly = Send Escape key (sent instantly on second tap)
-; 8. RShift + CapsLock = Toggle actual CapsLock on/off
+; 7. Hold CapsLock + ,/. = Smart delete word/character right of cursor
+; 8. Hold CapsLock + Volume Mute/Down/Up = Play/Pause, Previous/Next track
+; 9. Double-tap CapsLock quickly = Send Escape key (sent instantly on second tap)
+; 10. RShift + CapsLock = Toggle actual CapsLock on/off
 ;
 ; Add Shift to any navigation key to select while moving!
 ;
@@ -123,11 +125,11 @@ SmartDelete(deleteCommand)
 {
     if (IsShiftPressed())
     {
-        SendInput("{Backspace}") ; Delete selection if there is a selection
+        Send("{Backspace}") ; Delete selection if there is a selection
     }
     else
     {
-        SendInput(deleteCommand) ; Execute the specific delete command
+        Send(deleteCommand) ; Execute the specific delete command
     }
 }
 
@@ -259,7 +261,6 @@ InsertPair(openChar, closeChar)
 }
 
 ':: InsertPair("'", "'") ; Single quote (') - pairs in non-editor contexts
-
 +':: InsertPair("`"", "`"") ; Shift + ' (double-quote) - pairs as "" with cursor in non-editor contexts
 
 ; PARENTHESES - Context-aware behavior
@@ -271,8 +272,6 @@ InsertPair(openChar, closeChar)
 
 ; Square brackets [] with HyperKey
 [:: InsertPair("[", "]") ; Place square brackets and cursor inside (context-aware)
-
-
 
 ; CLIPBOARD OPERATIONS
 x::Send("^x") ; Cut with Hyperkey + X
@@ -333,14 +332,14 @@ o::Send("{End}") ; Go to line end with Hyperkey + O
 
 ; Delete Characters/Words Left and Right of cursor, with selection check
 n::SmartDelete("^{Backspace}") ; Delete WORD left or delete selection
-
 .::SmartDelete("^{Delete}") ; Delete WORD right or delete selection
-
-m::SmartDelete("{Backspace}") ; Delete CHARACTER left or delete selection
-    
+m::SmartDelete("{Backspace}") ; Delete CHARACTER left or delete selection    
 ,::SmartDelete("{Delete}") ; Delete CHARACTER right or delete selection
 
-
+; MEDIA CONTROLS 
+Volume_Mute::SendEvent("{Media_Play_Pause}") ; Play/Pause with Hyperkey + Volume Mute 
+Volume_Down::SendEvent("{Media_Prev}") ; Previous track with Hyperkey + Volume Down
+Volume_Up::SendEvent("{Media_Next}") ; Next track with Hyperkey + Volume Up
 
 ; ================================================================================================
 ; VISUAL STUDIO CODE SPECIFIC COMBINATIONS
@@ -403,30 +402,6 @@ d::Send("^d") ; HyperKey + D: Duplicate line (Ctrl + D)
 #HotIf GetKeyState("CapsLock", "P") && WinActive(APP_BRAVE) ; Brave browser active
 ^j::Send("!{Left}") ; HyperKey + Ctrl + J: Navigate back (Alt + Left)
 ^l::Send("!{Right}") ; HyperKey + Ctrl + L: Navigate forward (Alt + Right)
-#HotIf
-
-; ================================================================================================
-; WINDOWS TERMINAL SPECIFIC OVERRIDES
-; ================================================================================================
-#HotIf GetKeyState("CapsLock", "P") && WinActive(APP_WINDOWS_TERMINAL)
-; Navigation keys - Terminal uses Alt+Left/Right for word navigation
-h::SendInput("!{Left}") ; Word left with HyperKey + H => Alt+Left
-`;::SendInput("!{Right}") ; Word right with HyperKey + ; => Alt+Right
-; Home/End in shells are often Ctrl+A / Ctrl+E
-u::SendInput("^a") ; CapsLock + U => Ctrl+A (line start)
-o::SendInput("^e") ; CapsLock + O => Ctrl+E (line end)
-
-; Delete operations - use Alt for word delete (Alt+Backspace, Alt+d)
-n::SendInput("!{Backspace}") ; Delete word left (Hyperkey + N) => Alt+Backspace
-.::SendInput("!d") ; Delete word right (HyperKey + .) => Alt+D (word forward)
-m::SendInput("{Backspace}") ; Delete character left (HyperKey + M)
-,::SendInput("{Delete}") ; Delete character right (HyperKey + ,)
-
-; Shift selection variants (Alt + Shift for word selection in terminal)
-+h::SendInput("!+{Left}") ; Select word left (Alt+Shift+Left)
-+`;::SendInput("!+{Right}") ; Select word right (Alt+Shift+Right)
-+u::SendInput("^+a") ; Select to line start (Ctrl+Shift+A) - best-effort; shell-specific
-+o::SendInput("^+e") ; Select to line end (Ctrl+Shift+E) - best-effort; shell-specific
 #HotIf
 
 ; ================================================================================================
@@ -503,7 +478,6 @@ r::Send("{F5}") ; HyperKey + R: Execute query (F5)
     ; Always restore original clipboard
     A_Clipboard := ClipSaved
 }
-
 #HotIf
 
 ; ================================================================================================

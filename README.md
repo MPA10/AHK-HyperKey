@@ -70,8 +70,9 @@ Choose your AutoHotkey version:
 - **CapsLock + U/O** = Line start/end
 - **CapsLock + X/C/V** = Cut/Copy/Paste
 - **CapsLock + Shift+V** = Open clipboard history (Win+V)
-- **CapsLock + Z** = Undo | **CapsLock + Shift+Z** = Redo
+- **CapsLock + Z** = Undo | **CapsLock + Shift + Z** = Redo
 - **CapsLock + D** = Duplicate line (VS Code, SSMS, Obsidian, Visual Studio)
+- **CapsLock + Volume Mute/Down/Up** = Media controls (Play/Pause, Previous, Next)
 - **Double-tap CapsLock** = Escape (sent instantly on the second tap)
 - **RShift + CapsLock** = Toggle real CapsLock
 
