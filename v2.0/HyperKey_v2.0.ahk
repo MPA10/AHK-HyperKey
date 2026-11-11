@@ -108,7 +108,7 @@ APP_OBSIDIAN := "ahk_exe Obsidian.exe"
 APP_EXPLORER := "ahk_exe explorer.exe"
 APP_BRAVE := "ahk_exe brave.exe"
 APP_SSMS := "ahk_exe Ssms.exe"
-APP_WINDOWS_TERMINAL := "ahk_exe WindowsTerminal.exe" ; future use
+APP_WINDOWS_TERMINAL := "ahk_exe WindowsTerminal.exe"
 
 ; ================================================================================================
 ; HELPER FUNCTIONS
@@ -368,6 +368,9 @@ d::Send("^d") ; HyperKey + D: Duplicate line (Ctrl + D)
 #HotIf GetKeyState("CapsLock", "P") && WinActive(APP_OBSIDIAN) ; Obsidian active
 ; Line operations
 d::Send("^d") ; HyperKey + D: Duplicate line (Ctrl + D)
+; Bold
+b::Send("^b") ; HyperKey + B: Toggle bold (Ctrl + B)
++b::Send("^b") ; HyperKey + Shift + B: Toggle bold (Ctrl + B)
 !i::Send("!{Up}") ; HyperKey + Alt + I: Move line up (Alt + Up)
 !k::Send("!{Down}") ; HyperKey + Alt + K: Move line down (Alt + Down)
 
@@ -400,8 +403,22 @@ d::Send("^d") ; HyperKey + D: Duplicate line (Ctrl + D)
 ; BRAVE BROWSER SPECIFIC COMBINATIONS
 ; ================================================================================================
 #HotIf GetKeyState("CapsLock", "P") && WinActive(APP_BRAVE) ; Brave browser active
-^j::Send("!{Left}") ; HyperKey + Ctrl + J: Navigate back (Alt + Left)
-^l::Send("!{Right}") ; HyperKey + Ctrl + L: Navigate forward (Alt + Right)
+!j::Send("!{Left}") ; HyperKey + Alt + J: Navigate back (Alt + Left)
+!l::Send("!{Right}") ; HyperKey + Alt + L: Navigate forward (Alt + Right)
+#HotIf
+
+; ================================================================================================
+; WINDOWS TERMINAL SPECIFIC COMBINATIONS
+; ================================================================================================
+; TERMINAL-SPECIFIC COMBINATIONS (Windows Terminal, console hosts, or titles matching TLI/opencode)
+#HotIf GetKeyState("CapsLock", "P") && TerminalActive() ; Terminal active
+; Select word: Ctrl+Shift+Left/Right (reliable through Windows Terminal, added to OpenCode config)
++h::Send("^+{Left}") ; HyperKey + Shift + H: Ctrl+Shift+Left (select word backward)
++`;::Send("^+{Right}") ; HyperKey + Shift + ;: Ctrl+Shift+Right (select word forward)
+; Delete word left: select word backward (Ctrl+Shift+Left) then Delete - avoids all terminal/CapsLock issues
+n::Send("^+{Left}{Delete}") ; HyperKey + N: select previous word then delete it
+; Delete word right: Alt+Delete (confirmed working)
+.::SendEvent("{Alt Down}{Delete}{Alt Up}") ; HyperKey + .: Alt+Delete (delete next word)
 #HotIf
 
 ; ================================================================================================
@@ -529,6 +546,42 @@ g::return
 +#::Return
 #HotIf
 
+; ================================================================================================
+; SCROLLLOCK AUDIO CONTROLS 2 (global) 
+; ================================================================================================
+; As i have different keyboard Layouts, this is another way to control media.
+; Scrollock isn't used as much like in the older days, so it's a good candidate for a secondary modifier key for media controls that works across all applications and layouts without conflicts.
+; Tap ScrollLock to toggle mute. Hold ScrollLock and use arrows for volume/track control:
+; - Hold + Up/Down -> Volume Up/Down
+; - Hold + Left/Right -> Previous/Next track
+; Pause key -> Play/Pause toggle
+
+ScrollLock::
+{
+    ; If held longer than 200ms, treat as modifier (do nothing here)
+    if (!KeyWait("ScrollLock", "T0.2"))
+    {
+        ; Held: wait for release so #HotIf mappings apply
+        KeyWait("ScrollLock")
+        return
+    }
+    else
+    {
+        ; Tap: toggle mute
+        SendEvent("{Volume_Mute}")
+    }
+}
+
+#HotIf GetKeyState("ScrollLock", "P") ; When ScrollLock is held, enable these hotkeys
+Up::SendEvent("{Volume_Up}")
+Down::SendEvent("{Volume_Down}")
+Left::SendEvent("{Media_Prev}")
+Right::SendEvent("{Media_Next}")
+#HotIf
+
+Pause::SendEvent("{Media_Play_Pause}") ; Pause button toggles play/pause
+
+
 
 ; ================================================================================================
 ; CAPSLOCK STATUS MANAGEMENT
@@ -545,4 +598,19 @@ g::return
 >+CapsLock::
 {
     SetCapsLockState(!GetKeyState("CapsLock", "T")) ; Toggle CapsLock state
+}
+
+; Detect common terminal windows (Windows Terminal, conhost, classic console, or titles containing TLI/opencode)
+TerminalActive()
+{
+    Title := WinGetTitle("A")
+    if (WinActive(APP_WINDOWS_TERMINAL))
+        return true
+    if (WinActive("ahk_class ConsoleWindowClass")) ; classic console windows
+        return true
+    if (WinActive("ahk_exe conhost.exe")) ; console host
+        return true
+    if (RegExMatch(Title, "(?i)TLI|opencode")) ; window title contains TLI or opencode (case-insensitive)
+        return true
+    return false
 }
