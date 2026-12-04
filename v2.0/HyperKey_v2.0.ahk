@@ -196,6 +196,26 @@ CleanupTimers()
     SetTimer(CheckCapsLock, 0)
 }
 
+; Toggle between Obsidian's file navigation and the last focused editor.
+; The helper plugin determines which pane currently has focus. This avoids
+; stale state when the user switches panes with the mouse.
+ObsidianFocusToggle()
+{
+    Send("^!e") ; Obsidian helper: Toggle File Explorer / last note
+}
+
+; Reveal the current note in Obsidian's file navigation.
+ObsidianRevealCurrentFile()
+{
+    Send("^!w") ; Obsidian: Reveal current file in navigation
+}
+
+; Open the actual context menu for the focused Obsidian Explorer item.
+ObsidianContextMenu()
+{
+    Send("^!q") ; HyperKey + ?: HyperKey File Explorer Context Menu command
+}
+
 ; ================================================================================================
 ; GENERAL HYPERKEY COMBINATIONS (all programs)
 ; ================================================================================================
@@ -285,7 +305,16 @@ z::Send("^z") ; Undo with Hyperkey + Z (Ctrl + Z)
 +z::Send("^y") ; Redo with Hyperkey + Shift + Z (Ctrl + Y)
 
 ; CONTEXT MENU (Right-click menu)
-+/::Send("+{F10}") ; Open context menu with Hyperkey + Shift + / (same as right-click menu or Shift + F10)
++/::ContextMenuHotkey() ; HyperKey + Shift + / / ?
+
+ContextMenuHotkey()
+{
+    global APP_OBSIDIAN
+    if (WinActive(APP_OBSIDIAN))
+        ObsidianContextMenu()
+    else
+        Send("+{F10}")
+}
 
 ; NAVIGATION KEYS LAYOUT REFERENCE
 ;           _______ _______ _______ 
@@ -350,6 +379,7 @@ d::Send("+!{Down}") ; HyperKey + D: Duplicate line (Like default shortcut Shift 
 !i::SendInput("{Alt Down}{Up}{Alt Up}") ; HyperKey + Alt + I: Move line up
 !k::SendInput("{Alt Down}{Down}{Alt Up}") ; HyperKey + Alt + K: Move line down
 e::Send("^+e") ; HyperKey + E: Focus Explorer (Ctrl+Shift+E)
+^l::Send("^{Right}") ; HyperKey + Ctrl + L: Accept next word of inline IntelliSense/Copilot suggestion
 #HotIf
 
 ; ================================================================================================
@@ -375,6 +405,8 @@ b::Send("^b") ; HyperKey + B: Toggle bold (Ctrl + B)
 !k::Send("!{Down}") ; HyperKey + Alt + K: Move line down (Alt + Down)
 
 ; Navigation
+e::ObsidianFocusToggle() ; HyperKey + E: Toggle file navigation / file editor
++e::ObsidianRevealCurrentFile() ; HyperKey + Shift + E: Reveal current note in navigation
 !j::Send("!{Left}") ; HyperKey + Alt + J: Previous header (Alt + Left)
 !l::Send("!{Right}") ; HyperKey + Alt + L: Next header (Alt + Right)
 ^j::Send("^!{Left}") ; HyperKey + Ctrl + J: Navigate back (Ctrl + Alt + Left)
