@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Brave back/forward navigation now uses CapsLock + Alt + J/L.
 
+### Removed
+
+- Removed the legacy AutoHotkey v1.1 script and the standalone migration guide from the active branch. Both are preserved under the `legacy-v1.1` tag.
+
 ### Planned
 - Comment enhancements
 - Additional application-specific features

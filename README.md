@@ -7,7 +7,6 @@ Hijack your CapsLock: transform your keyboard with powerful navigation, editing,
 ## Table of Contents
 
 - [Why I Built This](#why-i-built-this)
-- [Quick Version Selection](#quick-version-selection)
 - [Quick Start](#quick-start)
 - [Basic Usage](#basic-usage-ansi-us-qwerty-layout)
 - [Media Controls](#media-controls)
@@ -16,7 +15,6 @@ Hijack your CapsLock: transform your keyboard with powerful navigation, editing,
 - [Real-World Usage](#real-world-usage)
 - [Advanced Features](#advanced-features)
 - [Auto-Start Configuration](#auto-start-configuration)
-- [Version Comparison](#version-comparison)
 - [Support](#support)
 
 ---
@@ -31,36 +29,11 @@ This script is the result of that quest - a Windows equivalent that mimics my ma
 
 ---
 
-## Quick Version Selection
-
-Choose your AutoHotkey version:
-
-### **Version 2.0 (Recommended)**
-- **AutoHotkey v2.0** compatible
-- Modern syntax and improved performance
-- Enhanced error handling
-- **Script**: `v2.0/HyperKey_v2.0.ahk`
-
-### **Version 1.1 (Legacy)**
-- **AutoHotkey v1.1** compatible
-- Stable and proven functionality
-- Original implementation
-- **Script**: `v1.1/HyperKey_v1.1.ahk`
-
-> **New to HyperKey?** Start with v2.0 for the best experience.  
-> **Currently using v1.1?** See [Migration Info](docs/migration_info.md) for upgrade instructions.
-
----
-
 ## Quick Start
 
-1. **Choose your version** (see selection above)
-2. **Install AutoHotkey**:
-   - [AutoHotkey v2.0](https://www.autohotkey.com/) (recommended)
-   - [AutoHotkey v1.1](https://www.autohotkey.com/download/1.1/) (legacy)
-3. **Download the script** from your chosen version folder
-4. **Double-click to run** the `.ahk` file
-5. **Add to startup folder** for auto-launch (see below)
+1. Install [AutoHotkey v2](https://www.autohotkey.com/).
+2. Download and run [`HyperKey_v2.0.ahk`](v2.0/HyperKey_v2.0.ahk).
+3. Optional. Set up [auto-start](#auto-start-configuration).
 
 ---
 
@@ -267,15 +240,17 @@ These overrides also apply to classic Windows console hosts and windows whose ti
 ### Method A: Startup Folder 
 1. Press `Win + R`
 2. Type `shell:startup` and press Enter
-3. Copy your chosen script (`HyperKey_v1.1.ahk` or `HyperKey_v2.0.ahk`) to the startup folder
-4. Script will launch automatically on Windows boot
+3. Add a shortcut to `HyperKey_v2.0.ahk` in the startup folder
+4. HyperKey launches when you sign in
+
+If you have an older HyperKey startup shortcut, replace it with the shortcut to `HyperKey_v2.0.ahk`.
 
 ### Method B: Task Scheduler
 1. Open Task Scheduler
 2. Create Basic Task
 3. Set trigger: "When I log on"
 4. Action: "Start a program"
-5. Browse to your chosen script file
+5. Browse to `HyperKey_v2.0.ahk`
 
 ### Method C: Registry (Advanced)
 1. Press `Win + R`
@@ -283,7 +258,7 @@ These overrides also apply to classic Windows console hosts and windows whose ti
 3. Navigate to: `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`
 4. Right-click → New → String Value
 5. Name: `HyperKey`
-6. Value: Full path to your chosen script file
+6. Value: Full path to `HyperKey_v2.0.ahk`
 
 ---
 
@@ -293,20 +268,9 @@ For editing the script, use VS Code with AHK++ extension for syntax highlighting
 
 ---
 
-## Version Comparison
-
-| Feature | v1.1 (Legacy) | v2.0 (Recommended) |
-|---------|---------------|-------------------|
-| AutoHotkey Version | v1.1+ | v2.0+ |
-| Syntax | Legacy | Modern |
-| Performance | Good | Better |
-| Error Handling | Basic | Enhanced |
-| Maintenance | Deprecated | Active development |
-| Migration Path | N/A | from v1.1 |
-
----
-
 ## Support
+
+The retired AutoHotkey v1.1 script is available in the [legacy archive](https://github.com/MPA10/AHK-HyperKey/tree/legacy-v1.1/v1.1).
 
 If you find this project useful, consider buying me a coffee!
 
