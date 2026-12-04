@@ -189,7 +189,7 @@ For the v2.0 Explorer shortcuts, open **Settings → Hotkeys** in Obsidian and a
 | CapsLock + Shift + E | File Explorer: Reveal current file in navigation | Ctrl + Alt + W |
 | CapsLock + Shift + / | File Explorer: Open context menu on focused item | Ctrl + Alt + Q |
 
-`CapsLock + E` switches between the file tree and the note editor. Both this shortcut and the focused-item context menu require the separate **HyperKey File Explorer Context Menu** Obsidian plugin (`hyperkey-file-explorer-context`). Reveal current file uses Obsidian’s built-in File Explorer command.
+`CapsLock + E` switches between the file tree and the note editor. Both this shortcut and the focused-item context menu require the optional [HyperKey File Explorer Context Menu plugin](obsidian/hyperkey-file-explorer-context/README.md). Reveal current file uses Obsidian’s built-in File Explorer command.
 
 #### File Explorer
 - **CapsLock+Alt+I** opens the parent folder

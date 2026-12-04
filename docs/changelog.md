@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ScrollLock controls for volume, mute, and track navigation, plus Pause for play/pause.
 - Terminal-specific word selection and deletion shortcuts in Windows Terminal and compatible console windows.
 - Obsidian shortcuts for bold, toggling File Explorer focus, revealing the current note, and opening the focused item’s context menu.
+- Bundled the optional Obsidian helper plugin for File Explorer focus and context-menu shortcuts, with manual installation instructions.
 - CapsLock + Ctrl + L accepts the next word of a visible inline suggestion in VS Code.
 
 ### Changed
