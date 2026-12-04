@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## HyperKey [Unreleased]
 
+### Planned
+- Comment enhancements
+- Additional application-specific features
+- Second layer for advanced shortcuts
+
+---
+
+## HyperKey [2.2.0] - 2026-12-04
+
 ### Added
 
 - CapsLock + Shift + Volume Down/Up seeks backward/forward 10 seconds through the Windows media session, including when another app has focus.
@@ -25,11 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - Removed the legacy AutoHotkey v1.1 script and the standalone migration guide from the active branch. Both are preserved under the `legacy-v1.1` tag.
-
-### Planned
-- Comment enhancements
-- Additional application-specific features
-- Second layer for advanced shortcuts 
 
 ---
 
@@ -168,7 +172,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 | Version | Release Date | AutoHotkey | Status |
 |---------|--------------|------------|--------|
-| 2.1.3  | 2025-12-21  | v2.0+     | ✅ Current |
+| 2.2.0  | 2026-12-04  | v2.0+     | ✅ Current |
+| 2.1.3  | 2025-12-21  | v2.0+     | ⚠️ Legacy |
 | 2.1.2  | 2025-12-02  | v2.0+     | ⚠️ Legacy |
 | 2.1.1  | 2025-11-28  | v2.0+     | ⚠️ Legacy |
 | 2.1.0  | 2025-11-26  | v2.0+     | ⚠️ Legacy |
