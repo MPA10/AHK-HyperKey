@@ -10,6 +10,7 @@ Hijack your CapsLock: transform your keyboard with powerful navigation, editing,
 - [Quick Version Selection](#quick-version-selection)
 - [Quick Start](#quick-start)
 - [Basic Usage](#basic-usage-ansi-us-qwerty-layout)
+- [Media Controls](#media-controls)
 - [Visual Layout Reference](#visual-layout-reference)
 - [Practical Examples](#practical-examples)
 - [Real-World Usage](#real-world-usage)
@@ -73,10 +74,28 @@ Choose your AutoHotkey version:
 - **CapsLock + Z** = Undo | **CapsLock + Shift + Z** = Redo
 - **CapsLock + D** = Duplicate line (VS Code, SSMS, Obsidian, Visual Studio)
 - **CapsLock + Volume Mute/Down/Up** = Media controls (Play/Pause, Previous, Next)
+- **CapsLock + Shift + Volume Down/Up** = Seek backward/forward 10 seconds in browser media (v2.0)
 - **Double-tap CapsLock** = Escape (sent instantly on the second tap)
 - **RShift + CapsLock** = Toggle real CapsLock
 
 Add `Shift` to any navigation key to select text while moving.
+
+---
+
+## Media Controls
+
+### Background seeking (v2.0)
+
+Hold **CapsLock + Shift** and press **Volume Down** to go back 10 seconds or **Volume Up** to go forward 10 seconds. HyperKey uses the Windows media session directly, so the browser can stay in the background.
+
+The shortcuts work with YouTube and other browser media that expose a seekable Windows media session. For example, Brave, Chrome, Edge, and Firefox are recognized when their playback is exposed to Windows. Desktop players such as Spotify Desktop and VLC are outside the scope of these shortcuts. HyperKey prefers the current Windows media session if it is a seekable browser session, then looks for playing browser media, then paused browser media.
+
+### Alternative media keys (v2.0) for 65% and smaller keyboards
+
+- **Tap ScrollLock** to toggle system mute.
+- **Hold ScrollLock + Up/Down** to raise/lower system volume.
+- **Hold ScrollLock + Left/Right** to go to the previous/next track.
+- **Pause** toggles playback.
 
 ---
 
@@ -166,6 +185,7 @@ Add `Shift` to any navigation key to select text while moving.
 - **CapsLock+/** toggles comments
 - **CapsLock+Alt+I/K** moves line up/down
 - **CapsLock+E** focuses/unfocuses Explorer sidebar
+- **CapsLock+Ctrl+L** accepts the next word of a visible inline suggestion in v2.0. [VS Code inline suggestions](https://code.visualstudio.com/docs/editing/ai-powered-suggestions)
 
 #### Visual Studio
 - **CapsLock+D** duplicates line
@@ -174,25 +194,49 @@ Add `Shift` to any navigation key to select text while moving.
 
 #### SQL Server Management Studio (SSMS)
 - **CapsLock+R** executes query
+- **CapsLock+Alt+I/K** moves line up/down
 - **CapsLock+Shift+0** inserts SELECT-FROM-WHERE template
 - **CapsLock+/** smart comment toggle (detects if already commented)
 
 #### Obsidian
 - **CapsLock+D** duplicates line
-- **CapsLock+Alt+J/L** navigates between headers
+- **CapsLock+B** or **CapsLock+Shift+B** toggles bold in v2.0
+- **CapsLock+Alt+I/K** moves line up/down
+- **CapsLock+Alt+J/L** sends `Alt+Left/Right` for previous/next heading when configured in Obsidian. [Quiet Outline](https://github.com/guopenghui/obsidian-quiet-outline) provides commands for this.
+- **CapsLock+Ctrl+J/L** sends `Ctrl+Alt+Left/Right` for back/forward navigation
 - **CapsLock+Ctrl+I/K** folds/unfolds sections
 - **CapsLock+Ctrl+Enter** opens link under cursor
 - **CapsLock+Shift+Ctrl+Enter** opens link in new tab
 
+For the v2.0 Explorer shortcuts, open **Settings → Hotkeys** in Obsidian and assign the following bindings.
+
+| HyperKey shortcut | Obsidian command | Obsidian hotkey |
+|---|---|---|
+| CapsLock + E | File Explorer: Toggle focus | Ctrl + Alt + E |
+| CapsLock + Shift + E | File Explorer: Reveal current file in navigation | Ctrl + Alt + W |
+| CapsLock + Shift + / | File Explorer: Open context menu on focused item | Ctrl + Alt + Q |
+
+`CapsLock + E` switches between the file tree and the note editor. Both this shortcut and the focused-item context menu require the separate **HyperKey File Explorer Context Menu** Obsidian plugin (`hyperkey-file-explorer-context`). Reveal current file uses Obsidian’s built-in File Explorer command.
+
 #### File Explorer
-- **CapsLock+Alt+I/K/J/L** navigates Up/Down/Back/Forward
+- **CapsLock+Alt+I** opens the parent folder
+- **CapsLock+Alt+K** sends `Alt+Down`
+- **CapsLock+Alt+J/L** navigates back/forward
 
 #### Brave Browser
-- **CapsLock+Ctrl+J/L** navigates back/forward
+- **CapsLock+Alt+J/L** navigates back/forward in v2.0
+
+#### Windows Terminal (v2.0)
+
+- **CapsLock+Shift+H / CapsLock+Shift+;** selects a word to the left/right via `Ctrl+Shift+Left/Right`.
+- **CapsLock+N** selects the previous word and deletes it.
+- **CapsLock+.** sends `Alt+Delete` to delete the next word.
+
+These overrides also apply to classic Windows console hosts and windows whose titles contain `TLI` or `opencode`. The resulting edit depends on how the shell or terminal application handles the forwarded keys.
 
 ### Universal Examples (Works Everywhere)
 - **Text editing**: CapsLock+J/K/L/I for navigation, CapsLock+X/C/V for clipboard
-- **Quick access**: CapsLock+Shift+/ for right-click menu anywhere
+- **Quick access**: CapsLock+Shift+/ opens the context menu. In Obsidian, HyperKey uses the configured Obsidian command above.
 - **Escape alternative**: Double-tap CapsLock instead of reaching for Esc key
 
 ---

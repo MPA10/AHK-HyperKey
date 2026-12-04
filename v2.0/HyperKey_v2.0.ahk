@@ -36,7 +36,7 @@
 ; ✓ Context-Aware Shortcuts   - Same key does different things in different apps
 ; ✓ Smart Wrapping            - Auto-pair quotes, brackets, parentheses with cursor positioning
 ; ✓ Clipboard Operations      - Quick cut/copy/paste/select-all on home row
-; ✓ Media Controls            - Play/pause, previous/next track with volume keys
+; ✓ Media Controls            - Play/pause, previous/next track, and browser media seeking
 ; ✓ Double-Tap Escape         - Quick double-tap on CapsLock sends Escape 
 ; ✓ App-Specific Enhancements - Custom shortcuts for VS Code, SSMS, Obsidian, Brave, and more
 ;
@@ -55,6 +55,7 @@
 ; 6. Hold CapsLock + N/M = Smart delete word/character left of cursor
 ; 7. Hold CapsLock + ,/. = Smart delete word/character right of cursor
 ; 8. Hold CapsLock + Volume Mute/Down/Up = Play/Pause, Previous/Next track
+;    Add Shift to Volume Down/Up to seek backward/forward 10 seconds, even in another app
 ; 9. Double-tap CapsLock quickly = Send Escape key (sent instantly on second tap)
 ; 10. RShift + CapsLock = Toggle actual CapsLock on/off
 ;
@@ -145,6 +146,8 @@ SmartDelete(deleteCommand)
 ; Global variables for tap counting and timer management
 tapCount := 0
 isHyperKeyActive := false
+pendingMediaSeek := 0
+mediaSeekRunning := false
 
 ; ================================================================================================
 ; THE ACTUAL SCRIPT STARTS HERE
@@ -214,6 +217,38 @@ ObsidianRevealCurrentFile()
 ObsidianContextMenu()
 {
     Send("^!q") ; HyperKey + ?: HyperKey File Explorer Context Menu command
+}
+
+QueueMediaSeek(seconds)
+{
+    global pendingMediaSeek, mediaSeekRunning
+    Critical()
+    pendingMediaSeek += seconds
+    if (!mediaSeekRunning)
+        SetTimer(ApplyMediaSeek, -1)
+}
+
+ApplyMediaSeek()
+{
+    global pendingMediaSeek, mediaSeekRunning
+
+    Critical()
+    mediaSeekRunning := true
+    ; Combine keypresses received while a seek is in progress.
+    while (pendingMediaSeek != 0)
+    {
+        seconds := pendingMediaSeek
+        pendingMediaSeek := 0
+        Critical("Off")
+        try BrowserMedia.Seek(seconds)
+        catch Error as err {
+            BrowserMedia.Manager := 0
+            OutputDebug("HyperKey media seek: " err.Message)
+            TrayTip("Could not control the Windows media session.", "HyperKey")
+        }
+        Critical()
+    }
+    mediaSeekRunning := false
 }
 
 ; ================================================================================================
@@ -369,6 +404,9 @@ m::SmartDelete("{Backspace}") ; Delete CHARACTER left or delete selection
 Volume_Mute::SendEvent("{Media_Play_Pause}") ; Play/Pause with Hyperkey + Volume Mute 
 Volume_Down::SendEvent("{Media_Prev}") ; Previous track with Hyperkey + Volume Down
 Volume_Up::SendEvent("{Media_Next}") ; Next track with Hyperkey + Volume Up
+
++Volume_Down::QueueMediaSeek(-10) ; Seek backward in browser media, regardless of focus
++Volume_Up::QueueMediaSeek(10) ; Seek forward in browser media, regardless of focus
 
 ; ================================================================================================
 ; VISUAL STUDIO CODE SPECIFIC COMBINATIONS
@@ -645,4 +683,169 @@ TerminalActive()
     if (RegExMatch(Title, "(?i)TLI|opencode")) ; window title contains TLI or opencode (case-insensitive)
         return true
     return false
+}
+
+; Direct WinRT access to GlobalSystemMediaTransportControlsSessionManager.
+; ComCall slot numbers follow the Windows SDK interfaces (six IInspectable slots).
+class BrowserMedia
+{
+    static Manager := 0
+    static Initialized := false
+    static BrowserIds := "i)^(Brave|Chrome|MSEdge|Firefox|Mozilla\.Firefox|Opera(?:Stable|GXStable| GX Stable)?|Vivaldi|LibreWolf|Floorp|Zen)(\.|$)"
+
+    static GetManager()
+    {
+        if (this.Manager)
+            return this.Manager
+
+        if (!this.Initialized)
+        {
+            ; AutoHotkey's main thread uses a single-threaded COM apartment.
+            DllCall("combase\RoInitialize", "Int", 0, "HRESULT")
+            this.Initialized := true
+            OnExit(ObjBindMethod(this, "Shutdown"))
+        }
+
+        className := "Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager"
+        iid := Buffer(16)
+        DllCall("ole32\CLSIDFromString", "WStr", "{2050C4EE-11A0-57DE-AED7-C97C70338245}", "Ptr", iid, "HRESULT")
+        name := 0
+        DllCall("combase\WindowsCreateString", "WStr", className, "UInt", StrLen(className), "Ptr*", &name, "HRESULT")
+        factory := ComValue(13, 0)
+        try DllCall("combase\RoGetActivationFactory", "Ptr", name, "Ptr", iid, "Ptr*", factory, "HRESULT")
+        finally DllCall("combase\WindowsDeleteString", "Ptr", name)
+
+        operation := this.ReadObject(6, factory) ; RequestAsync
+        this.Await(operation)
+        this.Manager := this.ReadObject(8, operation) ; GetResults
+        return this.Manager
+    }
+
+    static Shutdown(*)
+    {
+        this.Manager := 0
+        DllCall("combase\RoUninitialize")
+    }
+
+    static Seek(seconds)
+    {
+        manager := this.GetManager()
+        target := this.SelectSession(manager)
+        ; A new video may take a moment to publish its seek range.
+        Loop 3
+        {
+            if (target)
+                break
+            Sleep(125)
+            target := this.SelectSession(manager)
+        }
+        if (!target)
+            return false
+
+        ComCall(10, target.Timeline, "Int64*", &position := 0) ; Position
+        current := position
+        if (target.Playing)
+        {
+            ComCall(11, target.Timeline, "Int64*", &updated := 0) ; LastUpdatedTime
+            rate := 1.0
+            if (rateRef := this.ReadObject(10, target.Playback)) ; PlaybackRate (nullable)
+                ComCall(6, rateRef, "Double*", &rate) ; IReference<double>.Value
+            DllCall("GetSystemTimePreciseAsFileTime", "Int64*", &now := 0)
+            current += Round(Max(0, now - updated) * rate)
+        }
+
+        requested := Max(target.Min, Min(target.Max, current + seconds * 10000000))
+        operation := this.ReadObject(24, target.Session, "Int64", requested) ; TryChangePlaybackPositionAsync
+        this.Await(operation)
+        ComCall(8, operation, "UChar*", &accepted := 0) ; GetResults
+        if (!accepted)
+            throw Error("The browser media session rejected the seek.")
+
+        ; Serialize rapid keypresses until the browser publishes the new position.
+        if (requested != position)
+        {
+            Loop 10
+            {
+                timeline := this.ReadObject(8, target.Session) ; GetTimelineProperties
+                ComCall(10, timeline, "Int64*", &newPosition := 0)
+                if (Abs(newPosition - requested) <= 7500000) ; 750 ms for playback progress/rounding
+                    break
+                Sleep(25)
+            }
+        }
+        return true
+    }
+
+    static SelectSession(manager)
+    {
+        current := this.ReadObject(6, manager) ; GetCurrentSession
+        if (target := this.ReadSeekableSession(current))
+            return target
+
+        sessions := this.ReadObject(7, manager) ; GetSessions
+        ComCall(7, sessions, "UInt*", &count := 0) ; IVectorView.Size
+        paused := 0
+        Loop count
+        {
+            session := this.ReadObject(6, sessions, "UInt", A_Index - 1) ; IVectorView.GetAt
+            if (target := this.ReadSeekableSession(session))
+            {
+                if (target.Playing)
+                    return target
+                if (!paused)
+                    paused := target
+            }
+        }
+        return paused
+    }
+
+    static ReadSeekableSession(session)
+    {
+        if (!session)
+            return 0
+        ComCall(6, session, "Ptr*", &appId := 0) ; SourceAppUserModelId
+        try isBrowser := appId && StrGet(DllCall("combase\WindowsGetStringRawBuffer", "Ptr", appId, "Ptr", 0, "Ptr"), "UTF-16") ~= this.BrowserIds
+        finally DllCall("combase\WindowsDeleteString", "Ptr", appId)
+        if (!isBrowser)
+            return 0
+
+        playback := this.ReadObject(9, session) ; GetPlaybackInfo
+        ComCall(7, playback, "Int*", &status := 0) ; PlaybackStatus
+        if (status != 4 && status != 5) ; Playing or paused
+            return 0
+        controls := this.ReadObject(6, playback) ; Controls
+        ComCall(20, controls, "UChar*", &canSeek := 0) ; IsPlaybackPositionEnabled
+        if (!canSeek)
+            return 0
+
+        timeline := this.ReadObject(8, session) ; GetTimelineProperties
+        ComCall(8, timeline, "Int64*", &first := 0) ; MinSeekTime
+        ComCall(9, timeline, "Int64*", &last := 0) ; MaxSeekTime
+        if (last <= first)
+            return 0
+        return {Session: session, Playback: playback, Playing: status = 4, Timeline: timeline, Min: first, Max: last}
+    }
+
+    static ReadObject(slot, source, args*)
+    {
+        result := ComValue(13, 0) ; Releases the returned IUnknown reference automatically.
+        args.Push("Ptr*", result)
+        ComCall(slot, source, args*)
+        return result.Ptr ? result : 0
+    }
+
+    static Await(operation)
+    {
+        info := ComObjQuery(operation, "{00000036-0000-0000-C000-000000000046}") ; IAsyncInfo
+        deadline := DllCall("GetTickCount64", "UInt64") + 2000
+        Loop
+        {
+            ComCall(7, info, "Int*", &status := 0) ; Status
+            if (status != 0) ; GetResults reports any async error.
+                return
+            if (DllCall("GetTickCount64", "UInt64") >= deadline)
+                throw Error("Windows media operation timed out.")
+            Sleep(10)
+        }
+    }
 }

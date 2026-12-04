@@ -63,7 +63,7 @@ yourKey::Send("yourCommand")
 
 ## Advanced Features
 
-- **Hotkey Blocking Mechanism**: All blocking hotkeys are defined at the end of the script, inside a single `#HotIf GetKeyState("CapsLock", "P")` block. This is intentional: in AutoHotkey v2.0, the last hotkey definition takes precedence. By placing the blocklist last, app-specific hotkeys (such as for VS Code, Obsidian, etc.) always work as intended, and all other keys are blocked only when HyperKey is active. This change was made to ensure context-aware hotkeys are never accidentally overridden by global blocks. For example, HyperKey+D duplicates a line in VS Code, but is blocked in other apps.
+- **Hotkey Blocking Mechanism**: App-specific `#HotIf` variants appear before the CapsLock blocklist so they take precedence when both conditions match. For example, HyperKey+D duplicates a line in VS Code and is blocked by the fallback in other apps without a binding for it. [AutoHotkey hotkey variants](https://doggy8088.github.io/AutoHotkeyDocs/docs/lib/Hotkey.htm#variant)
 
 ---
 
@@ -87,6 +87,11 @@ For detailed instructions, see the [Migration Info](../docs/migration_info.md).
 ### Hotkeys not working
 - Check for AutoHotkey icon in system tray
 - Reload script: right-click tray icon → Reload Script
+
+### Media seeking does nothing
+
+- Background seeking uses the Windows media API, available on Windows 10 version 1809 and later.
+- Start seekable playback in a supported browser and check that it appears in the Windows media controls. See [Media Controls](../README.md#background-seeking-v20) for details.
 
 ---
 
