@@ -1,9 +1,19 @@
-const { Plugin } = require("obsidian");
+const { Plugin, View } = require("obsidian");
 
 class HyperKeyFileExplorerContext extends Plugin {
     onload() {
         this.focusedArea = this.detectFocusedArea() || "editor";
         this.lastFocusedExplorerItem = null;
+        this.explorerMenu = null;
+
+        this.registerDomEvent(window, "keydown", (event) => {
+            if (this.explorerMenu && event.key === "Escape"
+                && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
+                // Obsidian's menu scope already handled Escape. Prevent the
+                // workspace from also using it to focus the note editor.
+                event.preventDefault();
+            }
+        }, true);
 
         this.registerDomEvent(document, "focusin", (event) => {
             this.rememberFocus(event.target);
@@ -28,6 +38,13 @@ class HyperKeyFileExplorerContext extends Plugin {
             name: "File Explorer: Open context menu on focused item",
             callback: () => this.openContextMenu()
         });
+
+        // Keep hotkeys assigned to the helper's reveal command working.
+        this.addCommand({
+            id: "reveal-current-file-in-navigation",
+            name: "File Explorer: Reveal current file in navigation (HyperKey)",
+            callback: () => this.app.commands.executeCommandById("file-explorer:reveal-active-file")
+        });
     }
 
     toggleFileExplorerFocus() {
@@ -44,6 +61,11 @@ class HyperKeyFileExplorerContext extends Plugin {
     }
 
     openContextMenu() {
+        if (this.explorerMenu) {
+            this.explorerMenu.hide();
+            return;
+        }
+
         const item = this.findFocusedExplorerItem();
 
         if (!item) {
@@ -57,7 +79,7 @@ class HyperKeyFileExplorerContext extends Plugin {
         const clientX = Math.round(rect.left + Math.min(32, rect.width / 2));
         const clientY = Math.round(rect.top + rect.height / 2);
 
-        item.dispatchEvent(new MouseEvent("contextmenu", {
+        const event = new MouseEvent("contextmenu", {
             bubbles: true,
             cancelable: true,
             view: window,
@@ -67,19 +89,49 @@ class HyperKeyFileExplorerContext extends Plugin {
             clientY,
             screenX: clientX,
             screenY: clientY
-        }));
+        });
+
+        const workspace = this.app.workspace;
+        const rememberMenu = (menu, _files, source) => {
+            if (source !== "file-explorer-context-menu") {
+                return;
+            }
+            this.explorerMenu = menu;
+            menu.onHide(() => {
+                // Keep the menu reference through the rest of the Escape event.
+                window.setTimeout(() => {
+                    if (this.explorerMenu === menu) {
+                        this.explorerMenu = null;
+                    }
+                }, 0);
+            });
+        };
+        const fileMenu = workspace.on("file-menu", rememberMenu);
+        const filesMenu = workspace.on("files-menu", rememberMenu);
+        try {
+            item.dispatchEvent(event);
+        } finally {
+            workspace.offref(fileMenu);
+            workspace.offref(filesMenu);
+        }
     }
 
     findFocusedExplorerItem() {
+        const explorer = this.getActiveExplorerView();
+        // Reveal and keyboard navigation can focus a tree item while the
+        // browser's activeElement is still the editor or the pane container.
+        const focusedRow = explorer?.tree?.focusedItem?.selfEl;
+        if (this.getExplorerItem(focusedRow) && this.isVisible(focusedRow)) {
+            return focusedRow;
+        }
+
         const activeItem = this.getExplorerItem(document.activeElement);
         if (activeItem && this.isVisible(activeItem)) {
             return activeItem;
         }
 
-        // Only inspect Explorer selection/focus state when the Explorer is
-        // actually the focused area. The current note has .is-active even
-        // while the editor is focused, so .is-active must never be used here.
-        if (this.detectFocusedArea() !== "explorer" && this.focusedArea !== "explorer") {
+        const area = this.detectFocusedArea() || this.focusedArea;
+        if (area !== "explorer") {
             return null;
         }
 
@@ -90,8 +142,9 @@ class HyperKeyFileExplorerContext extends Plugin {
             ".nav-folder-title.is-selected"
         ];
 
+        const scope = explorer?.containerEl || document;
         for (const selector of selectors) {
-            const item = Array.from(document.querySelectorAll(selector))
+            const item = Array.from(scope.querySelectorAll(selector))
                 .find((element) => this.isVisible(element));
             if (item) {
                 return item;
@@ -101,6 +154,11 @@ class HyperKeyFileExplorerContext extends Plugin {
         return this.lastFocusedExplorerItem && this.isVisible(this.lastFocusedExplorerItem)
             ? this.lastFocusedExplorerItem
             : null;
+    }
+
+    getActiveExplorerView() {
+        const view = this.app.workspace.getActiveViewOfType(View);
+        return view?.getViewType() === "file-explorer" ? view : null;
     }
 
     rememberFocus(target) {
@@ -124,7 +182,7 @@ class HyperKeyFileExplorerContext extends Plugin {
 
     detectFocusedArea() {
         const activeElement = document.activeElement;
-        if (this.isExplorerElement(activeElement)) {
+        if (this.getActiveExplorerView() || this.isExplorerElement(activeElement)) {
             return "explorer";
         }
         if (this.isEditorElement(activeElement)) {
@@ -139,7 +197,7 @@ class HyperKeyFileExplorerContext extends Plugin {
 
     isExplorerElement(element) {
         return Boolean(element?.closest?.(
-            ".nav-files-container, .nav-file-title, .nav-folder-title"
+            '[data-type="file-explorer"], .nav-files-container, .nav-file-title, .nav-folder-title'
         ));
     }
 
