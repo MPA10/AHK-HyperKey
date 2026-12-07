@@ -4,6 +4,16 @@ class HyperKeyFileExplorerContext extends Plugin {
     onload() {
         this.focusedArea = this.detectFocusedArea() || "editor";
         this.lastFocusedExplorerItem = null;
+        this.explorerMenu = null;
+
+        this.registerDomEvent(window, "keydown", (event) => {
+            if (this.explorerMenu && event.key === "Escape"
+                && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
+                // Obsidian's menu scope already handled Escape. Prevent the
+                // workspace from also using it to focus the note editor.
+                event.preventDefault();
+            }
+        }, true);
 
         this.registerDomEvent(document, "focusin", (event) => {
             this.rememberFocus(event.target);
@@ -51,6 +61,11 @@ class HyperKeyFileExplorerContext extends Plugin {
     }
 
     openContextMenu() {
+        if (this.explorerMenu) {
+            this.explorerMenu.hide();
+            return;
+        }
+
         const item = this.findFocusedExplorerItem();
 
         if (!item) {
@@ -64,7 +79,7 @@ class HyperKeyFileExplorerContext extends Plugin {
         const clientX = Math.round(rect.left + Math.min(32, rect.width / 2));
         const clientY = Math.round(rect.top + rect.height / 2);
 
-        item.dispatchEvent(new MouseEvent("contextmenu", {
+        const event = new MouseEvent("contextmenu", {
             bubbles: true,
             cancelable: true,
             view: window,
@@ -74,7 +89,31 @@ class HyperKeyFileExplorerContext extends Plugin {
             clientY,
             screenX: clientX,
             screenY: clientY
-        }));
+        });
+
+        const workspace = this.app.workspace;
+        const rememberMenu = (menu, _files, source) => {
+            if (source !== "file-explorer-context-menu") {
+                return;
+            }
+            this.explorerMenu = menu;
+            menu.onHide(() => {
+                // Keep the menu reference through the rest of the Escape event.
+                window.setTimeout(() => {
+                    if (this.explorerMenu === menu) {
+                        this.explorerMenu = null;
+                    }
+                }, 0);
+            });
+        };
+        const fileMenu = workspace.on("file-menu", rememberMenu);
+        const filesMenu = workspace.on("files-menu", rememberMenu);
+        try {
+            item.dispatchEvent(event);
+        } finally {
+            workspace.offref(fileMenu);
+            workspace.offref(filesMenu);
+        }
     }
 
     findFocusedExplorerItem() {
