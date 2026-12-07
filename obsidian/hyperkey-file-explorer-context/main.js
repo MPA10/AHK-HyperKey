@@ -1,4 +1,4 @@
-const { Plugin } = require("obsidian");
+const { Plugin, View } = require("obsidian");
 
 class HyperKeyFileExplorerContext extends Plugin {
     onload() {
@@ -27,6 +27,13 @@ class HyperKeyFileExplorerContext extends Plugin {
             id: "open-context-menu-on-focused-item",
             name: "File Explorer: Open context menu on focused item",
             callback: () => this.openContextMenu()
+        });
+
+        // Keep hotkeys assigned to the helper's reveal command working.
+        this.addCommand({
+            id: "reveal-current-file-in-navigation",
+            name: "File Explorer: Reveal current file in navigation (HyperKey)",
+            callback: () => this.app.commands.executeCommandById("file-explorer:reveal-active-file")
         });
     }
 
@@ -71,15 +78,21 @@ class HyperKeyFileExplorerContext extends Plugin {
     }
 
     findFocusedExplorerItem() {
+        const explorer = this.getActiveExplorerView();
+        // Reveal and keyboard navigation can focus a tree item while the
+        // browser's activeElement is still the editor or the pane container.
+        const focusedRow = explorer?.tree?.focusedItem?.selfEl;
+        if (this.getExplorerItem(focusedRow) && this.isVisible(focusedRow)) {
+            return focusedRow;
+        }
+
         const activeItem = this.getExplorerItem(document.activeElement);
         if (activeItem && this.isVisible(activeItem)) {
             return activeItem;
         }
 
-        // Only inspect Explorer selection/focus state when the Explorer is
-        // actually the focused area. The current note has .is-active even
-        // while the editor is focused, so .is-active must never be used here.
-        if (this.detectFocusedArea() !== "explorer" && this.focusedArea !== "explorer") {
+        const area = this.detectFocusedArea() || this.focusedArea;
+        if (area !== "explorer") {
             return null;
         }
 
@@ -90,8 +103,9 @@ class HyperKeyFileExplorerContext extends Plugin {
             ".nav-folder-title.is-selected"
         ];
 
+        const scope = explorer?.containerEl || document;
         for (const selector of selectors) {
-            const item = Array.from(document.querySelectorAll(selector))
+            const item = Array.from(scope.querySelectorAll(selector))
                 .find((element) => this.isVisible(element));
             if (item) {
                 return item;
@@ -101,6 +115,11 @@ class HyperKeyFileExplorerContext extends Plugin {
         return this.lastFocusedExplorerItem && this.isVisible(this.lastFocusedExplorerItem)
             ? this.lastFocusedExplorerItem
             : null;
+    }
+
+    getActiveExplorerView() {
+        const view = this.app.workspace.getActiveViewOfType(View);
+        return view?.getViewType() === "file-explorer" ? view : null;
     }
 
     rememberFocus(target) {
@@ -124,7 +143,7 @@ class HyperKeyFileExplorerContext extends Plugin {
 
     detectFocusedArea() {
         const activeElement = document.activeElement;
-        if (this.isExplorerElement(activeElement)) {
+        if (this.getActiveExplorerView() || this.isExplorerElement(activeElement)) {
             return "explorer";
         }
         if (this.isEditorElement(activeElement)) {
@@ -139,7 +158,7 @@ class HyperKeyFileExplorerContext extends Plugin {
 
     isExplorerElement(element) {
         return Boolean(element?.closest?.(
-            ".nav-files-container, .nav-file-title, .nav-folder-title"
+            '[data-type="file-explorer"], .nav-files-container, .nav-file-title, .nav-folder-title'
         ));
     }
 
