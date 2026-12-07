@@ -8,7 +8,7 @@
 ; 88""Yb   8P       .8.8.8.     88YbdP88 88 88"Yb  88""   88"""   dP__Yb    88 Yb   dP 
 ; 88oodP  dP           "        88 YY 88 88 88  Yb 888888 88     dP""""Yb   88  YbodP  
 ;
-; HyperKey Script Version: 2.2.0
+; HyperKey Script Version: 2.2.1
 ; Compatible with AutoHotkey v2.0+
 #Requires AutoHotkey v2.0
 ;
@@ -82,7 +82,7 @@
 ;
 ; AUTHOR: Mike Pattyn
 ; LICENSE: MIT - Free to use and modify
-; VERSION: 2.2.0
+; VERSION: 2.2.1
 ; LAST UPDATED: December 2026
 ;
 ; ================================================================================================

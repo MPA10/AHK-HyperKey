@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## HyperKey [2.2.1] - 2026-12-07
+
+### Fixed
+
+- In Obsidian, `CapsLock + Shift + /` opens the File Explorer context menu for the note revealed with `CapsLock + Shift + E`.
+- `Esc` and a second press of the menu shortcut close the File Explorer context menu and keep focus on the same row. With the menu closed, `Esc` returns to the note editor.
+- Bundled Obsidian helper updated to v1.0.4. Existing HyperKey installations can update the helper on its own.
+
+---
+
 ## HyperKey [2.2.0] - 2026-12-04
 
 ### Added
@@ -172,7 +182,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 | Version | Release Date | AutoHotkey | Status |
 |---------|--------------|------------|--------|
-| 2.2.0  | 2026-12-04  | v2.0+     | ✅ Current |
+| 2.2.1  | 2026-12-07  | v2.0+     | ✅ Current |
+| 2.2.0  | 2026-12-04  | v2.0+     | ⚠️ Legacy |
 | 2.1.3  | 2025-12-21  | v2.0+     | ⚠️ Legacy |
 | 2.1.2  | 2025-12-02  | v2.0+     | ⚠️ Legacy |
 | 2.1.1  | 2025-11-28  | v2.0+     | ⚠️ Legacy |

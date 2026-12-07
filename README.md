@@ -191,6 +191,8 @@ For the v2.0 Explorer shortcuts, open **Settings → Hotkeys** in Obsidian and a
 
 `CapsLock + E` switches between the file tree and the note editor. This shortcut and the context menu require the optional [HyperKey File Explorer Context Menu plugin](obsidian/hyperkey-file-explorer-context/README.md). After revealing the current file with `CapsLock + Shift + E`, use `CapsLock + Shift + /` to open its File Explorer context menu.
 
+While the menu is open, `Esc` or a second `CapsLock + Shift + /` closes it and keeps focus on the same row. With the menu closed, `Esc` returns focus from the File Explorer to the note editor.
+
 #### File Explorer
 - **CapsLock+Alt+I** opens the parent folder
 - **CapsLock+Alt+K** sends `Alt+Down`
