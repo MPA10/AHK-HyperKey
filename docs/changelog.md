@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## HyperKey [2.2.2] - 2026-12-08
+
+### Fixed
+
+- In Obsidian, `CapsLock + E` returns to the note after revealing it with `CapsLock + Shift + E` from the File Explorer. The helper restores keyboard focus in editing mode and preserves reading mode.
+- Bundled Obsidian helper updated to v1.0.5. Existing HyperKey installations can update the helper on its own.
+
+---
+
 ## HyperKey [2.2.1] - 2026-12-07
 
 ### Fixed
@@ -182,7 +191,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 | Version | Release Date | AutoHotkey | Status |
 |---------|--------------|------------|--------|
-| 2.2.1  | 2026-12-07  | v2.0+     | ✅ Current |
+| 2.2.2  | 2026-12-08  | v2.0+     | ✅ Current |
+| 2.2.1  | 2026-12-07  | v2.0+     | ⚠️ Legacy |
 | 2.2.0  | 2026-12-04  | v2.0+     | ⚠️ Legacy |
 | 2.1.3  | 2025-12-21  | v2.0+     | ⚠️ Legacy |
 | 2.1.2  | 2025-12-02  | v2.0+     | ⚠️ Legacy |
