@@ -1,4 +1,4 @@
-const { Plugin, View } = require("obsidian");
+const { MarkdownView, Plugin, View } = require("obsidian");
 
 class HyperKeyFileExplorerContext extends Plugin {
     onload() {
@@ -51,7 +51,25 @@ class HyperKeyFileExplorerContext extends Plugin {
         const currentArea = this.detectFocusedArea() || this.focusedArea;
 
         if (currentArea === "explorer") {
-            this.app.commands.executeCommandById("editor:focus");
+            const workspace = this.app.workspace;
+            const noteLeaf = workspace.getMostRecentLeaf();
+            if (!noteLeaf) {
+                return;
+            }
+
+            // Reveal can leave the Explorer as the active workspace leaf
+            // even after Obsidian's editor:focus command runs.
+            workspace.setActiveLeaf(noteLeaf, { focus: true });
+
+            const noteView = noteLeaf.view;
+            if (noteView instanceof MarkdownView && noteView.getMode() === "source"
+                && !noteView.editor.hasFocus()) {
+                // The active note can still lack keyboard focus in CodeMirror.
+                noteView.containerEl
+                    .querySelector('.markdown-source-view .cm-content[contenteditable="true"]')
+                    ?.focus({ preventScroll: true });
+            }
+
             this.focusedArea = "editor";
             this.lastFocusedExplorerItem = null;
         } else {
@@ -185,7 +203,8 @@ class HyperKeyFileExplorerContext extends Plugin {
         if (this.getActiveExplorerView() || this.isExplorerElement(activeElement)) {
             return "explorer";
         }
-        if (this.isEditorElement(activeElement)) {
+        if (this.isEditorElement(activeElement)
+            || this.app.workspace.getActiveViewOfType(MarkdownView)) {
             return "editor";
         }
         return null;

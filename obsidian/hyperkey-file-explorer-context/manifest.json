@@ -1,7 +1,7 @@
 {
   "id": "hyperkey-file-explorer-context",
   "name": "HyperKey File Explorer Context Menu",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "minAppVersion": "1.7.0",
   "description": "Toggle focus between the File Explorer and editor, reveal the current file, and open its context menu.",
   "author": "MPA10",
