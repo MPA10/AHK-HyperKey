@@ -172,7 +172,7 @@ The shortcuts work with YouTube and other browser media that expose a seekable W
 - **CapsLock+/** smart comment toggle (detects if already commented)
 
 #### Obsidian
-- **CapsLock+D** duplicates line
+- **CapsLock+D** sends `Ctrl+D` in the note editor. To duplicate a line with the optional [Hotkeys++](https://github.com/argenos/hotkeysplus-obsidian) community plugin, enable it and bind **Hotkeys++: Copy line(s) down** to `Ctrl+D` in **Settings → Hotkeys**. Remove any `Ctrl+D` binding from **Delete paragraph**. You can also bind another line duplication command to `Ctrl+D`.
 - **CapsLock+B** or **CapsLock+Shift+B** toggles bold in v2.0
 - **CapsLock+Alt+I/K** moves line up/down
 - **CapsLock+Alt+J/L** sends `Alt+Left/Right` for previous/next heading when configured in Obsidian. [Quiet Outline](https://github.com/guopenghui/obsidian-quiet-outline) provides commands for this.
